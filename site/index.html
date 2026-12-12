@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YesTrack Explorer – Skin Care</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="lib/panel.css">
+  <link rel="stylesheet" href="explorer.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="title">
+        <h1>YesTrack Explorer</h1>
+        <p id="meta">Chargement…</p>
+      </div>
+      <div class="filters">
+        <input id="q" type="search" placeholder="Produit, marque…">
+        <select id="brand"><option value="">Toutes les marques</option></select>
+        <select id="sort">
+          <option value="drop">Plus forte baisse récente</option>
+          <option value="low">Le plus loin de son prix max</option>
+          <option value="discount">Plus grosse remise affichée</option>
+          <option value="priceAsc">Prix croissant</option>
+          <option value="priceDesc">Prix décroissant</option>
+          <option value="reviews">Plus d'avis</option>
+          <option value="new">Nouveautés</option>
+        </select>
+        <label class="chk"><input id="atLow" type="checkbox"> Au plus bas historique</label>
+        <label class="chk"><input id="dropped" type="checkbox"> En baisse</label>
+        <span class="range">
+          <input id="pmin" type="number" min="0" step="1" placeholder="min €">
+          <input id="pmax" type="number" min="0" step="1" placeholder="max €">
+        </span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="count" class="count"></p>
+    <div id="grid" class="grid"></div>
+    <button id="more" class="more" hidden>Voir plus</button>
+  </main>
+  <dialog id="modal">
+    <form method="dialog"><button class="close" aria-label="Fermer">×</button></form>
+    <div id="detail"></div>
+  </dialog>
+  <script src="lib/format.js"></script>
+  <script src="lib/chart.js"></script>
+  <script src="explorer.js"></script>
+</body>
+</html>

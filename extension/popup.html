@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>YesTrack</title>
+  <link rel="stylesheet" href="panel.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icons/32.png" alt=""> <strong>YesTrack</strong></div>
+    <button id="check" class="yt-btn" title="Revérifier maintenant tous les produits suivis">Vérifier maintenant</button>
+  </header>
+  <a id="explorer" class="explorer" href="#" target="_blank">🔎 Explorer les bonnes affaires Skin Care ↗</a>
+  <div id="status" class="status"></div>
+  <input id="search" class="search" type="search" placeholder="Rechercher un produit…">
+  <main id="list"></main>
+  <details class="settings">
+    <summary>Réglages</summary>
+    <label>Vérification automatique
+      <select id="interval">
+        <option value="1">toutes les heures</option>
+        <option value="3">toutes les 3 h</option>
+        <option value="6">toutes les 6 h</option>
+        <option value="12">toutes les 12 h</option>
+        <option value="24">une fois par jour</option>
+      </select>
+    </label>
+    <label class="row"><input id="notify" type="checkbox"> Me prévenir à chaque baisse de prix</label>
+    <label>Serveur
+      <input id="serverUrl" type="url" placeholder="https://…github.io/yestrack/" class="server">
+    </label>
+    <div class="row">
+      <button id="export" class="btn-ghost">Exporter (JSON)</button>
+      <button id="import" class="btn-ghost">Importer</button>
+      <input id="importFile" type="file" accept="application/json" hidden>
+    </div>
+  </details>
+  <script src="lib/parse.js"></script>
+  <script src="lib/format.js"></script>
+  <script src="lib/chart.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

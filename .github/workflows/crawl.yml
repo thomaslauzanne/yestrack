@@ -1,0 +1,76 @@
+name: Collecte des prix Skin Care
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # tous les jours vers 5 h 17 (heure de Paris en hiver)
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Limiter le nombre de pages (vide = tout)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write # pousser la branche « data »
+  pages: write
+  id-token: write
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer l'historique existant (branche data)
+        run: |
+          mkdir -p _site/data
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth 1 origin data
+            git archive FETCH_HEAD | tar -x -C _site/data
+          fi
+          ls _site/data
+
+      - name: Sauvegarde de la veille
+        if: hashFiles('_site/data/summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-backup-${{ github.run_id }}
+          path: _site/data
+          retention-days: 14
+
+      - name: Collecter les prix
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.max_pages }}" ]; then ARGS="--max-pages ${{ inputs.max_pages }}"; fi
+          python3 crawler/crawl.py --data _site/data $ARGS
+
+      - name: Enregistrer l'historique (branche data, un seul commit)
+        run: |
+          cd _site/data
+          git init -q -b data
+          git add -A
+          git -c user.name="yestrack-bot" -c user.email="yestrack-bot@users.noreply.github.com" commit -qm "Données du $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
+          rm -rf .git
+
+      - name: Construire le site
+        run: |
+          cp -R site/. _site/
+          mkdir -p _site/lib
+          cp extension/lib/format.js extension/lib/chart.js extension/panel.css _site/lib/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
