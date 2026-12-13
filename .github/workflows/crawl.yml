@@ -2,7 +2,10 @@ name: Collecte des prix Skin Care
 
 on:
   schedule:
-    - cron: "17 4 * * *" # tous les jours vers 5 h 17 (heure de Paris en hiver)
+    # Toutes les 6 h, 2 h 30 de collecte (≈ 155 pages à 1 page/min, limite tolérée par YesStyle).
+    # Chaque passage reprend là où le précédent s'est arrêté : un cycle complet (≈ 305 pages)
+    # prend 2 passages, soit environ 2 relevés de prix par jour et par produit.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       max_pages:
@@ -48,8 +51,8 @@ jobs:
 
       - name: Collecter les prix
         run: |
-          ARGS=""
-          if [ -n "${{ inputs.max_pages }}" ]; then ARGS="--max-pages ${{ inputs.max_pages }}"; fi
+          ARGS="--time-budget 150 --delay 55"
+          if [ -n "${{ inputs.max_pages }}" ]; then ARGS="$ARGS --max-pages ${{ inputs.max_pages }}"; fi
           python3 crawler/crawl.py --data _site/data $ARGS
 
       - name: Enregistrer l'historique (branche data, un seul commit)

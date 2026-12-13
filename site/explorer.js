@@ -35,7 +35,9 @@ async function init() {
   $('#meta').textContent =
     `Skin Care · ${all.length.toLocaleString('fr-FR')} produits suivis · prix ${summary.country || 'France'} en ${currency}` +
     ` · mis à jour ${F.ago(summary.run * 1000)} · ${days} jour${days > 1 ? 's' : ''} d'historique` +
-    (last.complete === false ? ' · dernier passage incomplet' : '');
+    (meta.cursor && meta.cursor.page > 1 && last.total
+      ? ` · relevé en cours (page ${meta.cursor.page}/${Math.ceil(last.total / 100)})`
+      : '');
 
   const brands = {};
   all.forEach((p) => (brands[p.brand] = (brands[p.brand] || 0) + 1));
