@@ -17,7 +17,8 @@ Un « Keepa » pour YesStyle, en deux parties :
 
 ## Le serveur (GitHub Actions + GitHub Pages)
 
-`.github/workflows/crawl.yml` tourne toutes les 4 h, pendant 2 h 30 au maximum :
+`.github/workflows/crawl.yml` démarre un cycle toutes les 4 h (créneaux que GitHub retarde ou saute parfois),
+puis chaque passage de 2 h 30 relance le suivant tant que le cycle n'est pas terminé :
 
 1. récupère l'historique existant (branche `data`) ;
 2. lance `crawler/crawl.py` : parcourt les ≈ 305 pages de la catégorie Skin Care, triées par nouveautés

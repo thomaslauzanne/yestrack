@@ -2,9 +2,9 @@ name: Collecte des prix Skin Care
 
 on:
   schedule:
-    # Toutes les 4 h, 2 h 30 de collecte au maximum (≈ 1 page/min, limite tolérée par YesStyle).
-    # Chaque passage reprend là où le précédent s'est arrêté : un cycle complet (≈ 305 pages)
-    # prend 3 à 4 passages, soit environ 1 relevé de prix par jour et par produit.
+    # Démarre un nouveau cycle (GitHub peut retarder ou sauter ces créneaux).
+    # Un cycle (≈ 305 pages à ≈ 1 page/min) dure 3 à 4 passages de 2 h 30 : chaque passage
+    # relance le suivant tant que le cycle n'est pas terminé (dernière étape ci-dessous).
     - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write # pousser la branche « data »
+  actions: write # relancer le workflow tant que le cycle n'est pas terminé
   pages: write
   id-token: write
 
@@ -77,3 +78,16 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
+
+      - name: Enchaîner si le cycle n'est pas terminé
+        if: success() && inputs.max_pages == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PAGE=$(python3 -c "import json; print((json.load(open('_site/data/meta.json')).get('cursor') or {}).get('page', 1))")
+          if [ "$PAGE" -gt 1 ]; then
+            echo "Cycle en cours (page $PAGE) : lancement du passage suivant"
+            gh workflow run crawl.yml --repo "${{ github.repository }}" --ref main
+          else
+            echo "Cycle terminé : le prochain démarrera au créneau programmé"
+          fi
