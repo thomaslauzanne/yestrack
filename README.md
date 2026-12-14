@@ -17,13 +17,13 @@ Un « Keepa » pour YesStyle, en deux parties :
 
 ## Le serveur (GitHub Actions + GitHub Pages)
 
-`.github/workflows/crawl.yml` tourne toutes les 6 h, pendant 2 h 30 au maximum :
+`.github/workflows/crawl.yml` tourne toutes les 4 h, pendant 2 h 30 au maximum :
 
 1. récupère l'historique existant (branche `data`) ;
 2. lance `crawler/crawl.py` : parcourt les ≈ 305 pages de la catégorie Skin Care, triées par nouveautés
    (100 produits par page, **une page par minute environ** : YesStyle refuse au-delà de quelques pages rapprochées).
    Le passage s'arrête proprement au bout de 2 h 30 et enregistre ; le suivant **reprend à la même page**
-   (curseur dans `meta.json`). Un cycle complet prend donc 2 passages, soit ≈ 2 relevés par jour et par produit.
+   (curseur dans `meta.json`). Un cycle complet prend 3 à 4 passages, soit ≈ 1 relevé par jour et par produit.
    Sauvegarde intermédiaire toutes les 25 pages ; en cas de refus (429), attente de 2, 4, 8 puis 15 min ;
 3. réécrit la branche `data` en **un seul commit** (le dépôt ne grossit pas) ;
 4. publie sur GitHub Pages : `index.html` (Explorer), `data/summary.json`, `data/shards/xx.json`, `data/meta.json`.

@@ -2,10 +2,10 @@ name: Collecte des prix Skin Care
 
 on:
   schedule:
-    # Toutes les 6 h, 2 h 30 de collecte (≈ 155 pages à 1 page/min, limite tolérée par YesStyle).
+    # Toutes les 4 h, 2 h 30 de collecte au maximum (≈ 1 page/min, limite tolérée par YesStyle).
     # Chaque passage reprend là où le précédent s'est arrêté : un cycle complet (≈ 305 pages)
-    # prend 2 passages, soit environ 2 relevés de prix par jour et par produit.
-    - cron: "17 */6 * * *"
+    # prend 3 à 4 passages, soit environ 1 relevé de prix par jour et par produit.
+    - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
       max_pages:

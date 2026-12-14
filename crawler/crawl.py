@@ -82,14 +82,15 @@ class Pacer:
 
     def success(self):
         self.ok_streak += 1
-        if self.ok_streak >= 15 and self.delay > self.base:
-            self.delay = max(self.base, self.delay / 1.15)
+        if self.ok_streak >= 8 and self.delay > self.base:
+            self.delay = max(self.base, self.delay / 1.25)
+            self.ok_streak = 0
             self.ok_streak = 0
 
     def refused(self):
         self.refusals += 1
         self.ok_streak = 0
-        self.delay = min(self.delay * 1.5, 180)
+        self.delay = min(self.delay * 1.3, 150)
 
 
 def fetch_page(pn):
