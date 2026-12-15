@@ -59,7 +59,7 @@
       settings = r.settings;
       mount();
       render();
-      // Historique quotidien du serveur (si le produit fait partie du suivi Skin Care)
+      // Historique du serveur (si le produit fait partie du suivi Skin Care)
       send({ type: 'serverHistory', pid: newPid })
         .then((s) => {
           if (token !== loadToken || !s) return;
@@ -232,7 +232,7 @@
     );
 
     const foot = h('div', { class: 'yt-foot' },
-      `Suivi depuis le ${F.date(trackStart, true)}${useServer ? ' (relevé quotidien du serveur + vos visites)' : ''} · mis à jour ${F.ago(product.lastCheck)}`,
+      `Suivi depuis le ${F.date(trackStart, true)}${useServer ? ' (relevés du serveur + vos visites)' : ''} · mis à jour ${F.ago(product.lastCheck)}`,
       change ? ` · dernier changement de prix ${F.ago(change.t)}` : ' · aucun changement de prix pour l’instant',
       local.length < (product.history || []).length ? ' · historique d’une autre devise masqué' : ''
     );

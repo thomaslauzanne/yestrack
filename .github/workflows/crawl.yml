@@ -2,9 +2,9 @@ name: Collecte des prix Skin Care
 
 on:
   schedule:
-    # Démarre un nouveau cycle (GitHub peut retarder ou sauter ces créneaux).
-    # Un cycle (≈ 305 pages à ≈ 1 page/min) dure 3 à 4 passages de 2 h 30 : chaque passage
-    # relance le suivant tant que le cycle n'est pas terminé (dernière étape ci-dessous).
+    # Filet de sécurité seulement : GitHub retarde ou saute souvent ces créneaux.
+    # La collecte tourne en continu : chaque passage (2 h 30) relance le suivant
+    # (dernière étape ci-dessous) ; un cycle complet (≈ 305 pages) dure ≈ 11 h.
     - cron: "17 */4 * * *"
   workflow_dispatch:
     inputs:
@@ -57,6 +57,7 @@ jobs:
           python3 crawler/crawl.py --data _site/data $ARGS
 
       - name: Enregistrer l'historique (branche data, un seul commit)
+        id: save
         run: |
           cd _site/data
           git init -q -b data
@@ -79,15 +80,17 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v4
 
-      - name: Enchaîner si le cycle n'est pas terminé
-        if: success() && inputs.max_pages == ''
+      # Enchaîne dès que les données sont enregistrées, même si la publication
+      # du site a échoué (le passage suivant la refera).
+      - name: Lancer le passage suivant
+        if: ${{ !cancelled() && steps.save.outcome == 'success' && inputs.max_pages == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           PAGE=$(python3 -c "import json; print((json.load(open('_site/data/meta.json')).get('cursor') or {}).get('page', 1))")
           if [ "$PAGE" -gt 1 ]; then
             echo "Cycle en cours (page $PAGE) : lancement du passage suivant"
-            gh workflow run crawl.yml --repo "${{ github.repository }}" --ref main
           else
-            echo "Cycle terminé : le prochain démarrera au créneau programmé"
+            echo "Cycle terminé : lancement d'un nouveau cycle"
           fi
+          gh workflow run crawl.yml --repo "${{ github.repository }}" --ref main

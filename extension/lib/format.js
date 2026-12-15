@@ -74,7 +74,7 @@
     return null;
   }
 
-  // Fusionne l'historique du serveur (relevé quotidien) et les relevés locaux (visites).
+  // Fusionne l'historique du serveur (relevés automatiques) et les relevés locaux (visites).
   function mergeHistories(a, b) {
     const all = a.concat(b).sort((x, y) => x.t - y.t);
     const out = [];

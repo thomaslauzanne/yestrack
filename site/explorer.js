@@ -156,7 +156,7 @@ async function openProduct(pid) {
     <a href="${YS + esc(p.url)}" target="_blank" rel="noopener">Voir sur YesStyle ↗</a></div></div>
     <div class="yt"><div class="yt-head"><div class="yt-title">Historique des prix</div><div class="yt-tabs"></div></div>
     <div class="yt-body"><div class="yt-chart"></div><div class="yt-side"></div></div></div>
-    <p class="note">Les prix sont relevés une fois par jour (prix affichés pour la France, TVA comprise, hors codes promo).</p>`;
+    <p class="note">Les prix sont relevés environ deux fois par jour (prix affichés pour la France, TVA comprise, hors codes promo).</p>`;
   if (!dlg.open) dlg.showModal();
   const hist = await loadHistory(pid);
   let period = 'all';
